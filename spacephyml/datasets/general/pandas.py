@@ -47,7 +47,7 @@ class PandasDataset(Dataset):
                 if c not in [self.label_column, 'Unnamed: 0', 'label']
             ]
 
-        self.length = self.dataset.dims['index']
+        self.length = self.dataset.sizes['index']
         if size is not None:
             self.length = size
 

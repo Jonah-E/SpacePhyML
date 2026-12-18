@@ -90,9 +90,9 @@ class ExternalMMSData(Dataset):
             if self.cache:
                 # Add an index variable for each entry (initialised to -1)
                 self.dataset[f'index {i}'] = ('index',
-                    np.full(self.dataset.dims['index'], -1, dtype=np.int64))
+                    np.full(self.dataset.sizes['index'], -1, dtype=np.int64))
 
-        self.length = self.dataset.dims['index']
+        self.length = self.dataset.sizes['index']
 
         self.transform = transform
 
@@ -131,12 +131,17 @@ class ExternalMMSData(Dataset):
 
                 index = data_loc[f'index {i}']
                 if index == -1:
-                    new_idx = np.where(
+                    matches = np.flatnonzero(
                         self.data[data_loc[f'file {i}']]['epoch'] ==
                         data_loc[f'epoch {i}']
-                    )[0]
-                    self.dataset[f'index {i}'].values[idx] = new_idx
-                    index = self.dataset[f'index {i}'].values[idx]
+                    )
+                    if len(matches) != 1:
+                        raise ValueError(
+                            f"Expected one sample at epoch "
+                            f"{data_loc[f'epoch {i}']} in "
+                            f"{data_loc[f'file {i}']}, found {len(matches)}")
+                    index = matches[0]
+                    self.dataset[f'index {i}'].values[idx] = index
 
                 sample.append(self.data[data_loc[f'file {i}']]['var'][index])
             else:

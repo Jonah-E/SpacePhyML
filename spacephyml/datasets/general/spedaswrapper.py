@@ -92,7 +92,7 @@ class SpedasWrapper(Dataset):
             self.dataset = self.dataset.dropna(dim='time', how='any')
 
         self.transform = transform
-        self.length = self.dataset.dims['time']
+        self.length = self.dataset.sizes['time']
 
     def __len__(self):
         return self.length
